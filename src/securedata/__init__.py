@@ -1,1 +1,1 @@
-"""Учебный SDK SecureData: управление ключами доступно в securedata.keys."""
+"""Учебный SDK: управление ключами и Fernet в keys и encryption."""
