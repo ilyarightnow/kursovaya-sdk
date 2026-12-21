@@ -6,7 +6,7 @@
 
 ## Модули и ответственность
 
-Реализованы __init__.py, keys.py, exceptions.py, encryption.py и files.py. Остальные модули
+Реализованы __init__.py, keys.py, exceptions.py, encryption.py, files.py и integrity.py. Остальные модули
 **запланированы**; их методы будут согласованы на следующих этапах.
 
 | Модуль | Ответственность |
@@ -15,13 +15,12 @@
 | api.py | Класс SecureData: простой фасад, делегирующий работу модулям |
 | keys.py | Генерация и проверка формата независимых ключей; чтение окружения |
 | encryption.py | Адаптер Fernet для bytes и UTF-8 текста |
-| hashing.py | SHA-256 и сравнение с доверенной контрольной суммой |
-| authentication.py | HMAC-SHA256 и безопасная проверка тега |
+| integrity.py | SHA-256 и HMAC-SHA256, проверки hex, блочное чтение файлов |
 | files.py | pathlib, ограничения размера, чтение/запись без перезаписи |
 | exceptions.py | Небольшая иерархия ошибок SDK без секретных данных |
 
 Фасад хранит отдельные ключи и вызывает функции модулей; низкоуровневые модули
-не импортируют фасад. encryption.py вызывает внутренние файловые помощники files.py.
+не импортируют фасад. encryption.py вызывает внутренние файловые помощник, files.py и integrity.py.
 Это сохраняет единый вход для шифрования и исключает циклические импорты;
 files.py отвечает только за ввод/вывод и не импортирует криптографию. Исключения
 библиотеки переводятся в ошибки SDK с сохранением причины там, где это безопасно.
@@ -34,18 +33,17 @@ flowchart TD
     Client[Стороннее приложение / примеры / Tkinter] --> API[SecureData: api.py]
     API --> Keys[keys.py]
     API --> Enc[encryption.py]
-    API --> Hash[hashing.py]
-    API --> Auth[authentication.py]
+    API --> Integrity[integrity.py]
     API --> Files[files.py]
     Enc --> Files
     Keys --> Env[Переменные окружения / secrets]
     Enc --> Fernet[cryptography.fernet]
-    Hash --> Hashlib[hashlib]
-    Auth --> Hmac[hmac / compare_digest]
+    Integrity --> Hashlib[hashlib]
+    Integrity --> Hmac[hmac / compare_digest]
     API -. ошибки .-> Errors[exceptions.py]
 ```
 
-Диаграмма показывает целевую архитектуру. Сейчас работают ключи, ошибки, шифрование и файловые помощники;
+Диаграмма показывает целевую архитектуру. Сейчас работают ключи, ошибки, шифрование, целостность и файловые помощники;
 пользователь вызывает securedata.keys и securedata.encryption без фасада SecureData.
 
 ## Каталоги вне пакета
@@ -62,3 +60,7 @@ flowchart TD
 Правила очистки и ограничения описаны в [шифровании](encryption.md).
 
 Контракты реализованного модуля: [ключи](keys.md).
+
+SHA-256 и HMAC объединены в integrity.py по заданию текущего этапа: отдельные
+hashing.py и authentication.py не нужны. Используются keys.validate_hmac_key
+и files._path без изменения их реализации. Контракты: [integrity.md](integrity.md).
