@@ -221,3 +221,22 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SecureData: IDE, temporary files and secrets
+.venv*/
+.idea/
+*.iml
+*.tmp
+*.temp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets/
+secrets.*
